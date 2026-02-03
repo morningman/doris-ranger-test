@@ -73,9 +73,9 @@ public class RangerPolicyTest {
         System.out.println("[TEST 3] Database Privilege Check");
         totalTests++;
         if (testAccessRequest(
-                new RangerDorisResource(DorisObjectType.DATABASE, "internal", "test_db"),
+                new RangerDorisResource(DorisObjectType.DATABASE, "internal", "db1"),
                 DorisAccessType.SELECT.name(),
-                "DATABASE (internal.test_db)"
+                "DATABASE (internal.db1)"
         )) {
             passedTests++;
         }
@@ -85,9 +85,9 @@ public class RangerPolicyTest {
         System.out.println("[TEST 4] Table Privilege Check");
         totalTests++;
         if (testAccessRequest(
-                new RangerDorisResource(DorisObjectType.TABLE, "internal", "test_db", "test_table"),
+                new RangerDorisResource(DorisObjectType.TABLE, "internal", "db1", "tbl2"),
                 DorisAccessType.SELECT.name(),
-                "TABLE (internal.test_db.test_table)"
+                "TABLE (internal.db1.tbl2)"
         )) {
             passedTests++;
         }
@@ -97,9 +97,9 @@ public class RangerPolicyTest {
         System.out.println("[TEST 5] Column Privilege Check");
         totalTests++;
         if (testAccessRequest(
-                new RangerDorisResource(DorisObjectType.COLUMN, "internal", "test_db", "test_table", "col1"),
+                new RangerDorisResource(DorisObjectType.COLUMN, "internal", "db1", "tbl2", "col1"),
                 DorisAccessType.SELECT.name(),
-                "COLUMN (internal.test_db.test_table.col1)"
+                "COLUMN (internal.db1.tbl2.col1)"
         )) {
             passedTests++;
         }
@@ -124,10 +124,13 @@ public class RangerPolicyTest {
         try {
             RangerAccessRequestImpl request = new RangerAccessRequestImpl();
             request.setUser(testUser);
+            request.setClusterType("doris");
+            request.setClientType("doris");
+            request.setAccessTime(new Date());
+
+            request.setAction(accessType);
             request.setAccessType(accessType);
             request.setResource(resource);
-            request.setAccessTime(new Date());
-            request.setAction(accessType);
 
             RangerAccessResult result = plugin.isAccessAllowed(request);
 

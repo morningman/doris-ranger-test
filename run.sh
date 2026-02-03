@@ -22,7 +22,7 @@ cd "$SCRIPT_DIR"
 
 # Default values
 SERVICE_NAME="doris"
-TEST_USER="test_user"
+TEST_USER="admin"
 CONFIG_FILE=""
 
 # Parse command line arguments
@@ -97,6 +97,7 @@ echo "Config File: $CONFIG_FILE"
 echo ""
 
 java -Dranger.config.file="$CONFIG_FILE" \
-     -jar "$JAR_FILE" \
+     -cp "config/:$JAR_FILE" \
+     org.apache.doris.ranger.test.DorisRangerTester \
      --service-name "$SERVICE_NAME" \
      --test-user "$TEST_USER"

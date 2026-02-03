@@ -18,6 +18,7 @@
 package org.apache.doris.ranger.test;
 
 import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.security.UserGroupInformation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -125,7 +126,48 @@ public class DorisRangerTester {
 
         // Initialize Hadoop Configuration with the config file
         Configuration conf = new Configuration();
+
+        // Load core-site.xml if exists (for Kerberos configuration)
+        File coreSiteFile = new File("config/core-site.xml");
+        if (coreSiteFile.exists()) {
+            System.out.println("Loading core-site.xml for Hadoop/Kerberos configuration...");
+            conf.addResource(coreSiteFile.toURI().toURL());
+        }
+
+        // Load ranger configuration
         conf.addResource(new File(configFile).toURI().toURL());
+
+        // Configure Kerberos if enabled
+        String authType = conf.get("hadoop.security.authentication");
+        // if ("kerberos".equalsIgnoreCase(authType)) {
+        //     System.out.println("Kerberos authentication is enabled");
+
+        //     // Set system properties for JAAS and Kerberos
+        //     System.setProperty("javax.security.auth.useSubjectCredsOnly", "false");
+        //     System.setProperty("java.security.krb5.conf", "/etc/krb5.conf");
+
+        //     // Enable Kerberos debugging (optional, can be commented out for production)
+        //     // System.setProperty("sun.security.krb5.debug", "true");
+        //     // System.setProperty("sun.security.spnego.debug", "true");
+
+        //     // Check if keytab file exists
+        //     File keytabFile = new File("rangeradmin.keytab");
+        //     if (keytabFile.exists()) {
+        //         String principal = "rangeradmin/master-1-1.c-a212282673679a24.cn-beijing.emr.aliyuncs.com@EMR.C-A212282673679A24.COM";
+        //         System.out.println("Using Kerberos principal: " + principal);
+        //         System.out.println("Using keytab: " + keytabFile.getAbsolutePath());
+
+        //         // Configure UserGroupInformation for Kerberos
+        //         UserGroupInformation.setConfiguration(conf);
+        //         UserGroupInformation.loginUserFromKeytab(principal, keytabFile.getAbsolutePath());
+
+        //         System.out.println("✓ Kerberos login successful");
+        //         System.out.println("Current user: " + UserGroupInformation.getCurrentUser());
+        //     } else {
+        //         System.out.println("Warning: Keytab file not found at: " + keytabFile.getAbsolutePath());
+        //     }
+        //     System.out.println();
+        // }
 
         // Log configuration details
         String rangerUrl = conf.get("ranger.plugin.doris.policy.rest.url", "not configured");
